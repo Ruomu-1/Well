@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 只留冷启动那张窗口底色；品牌色在 domain/ThemeColors.kt 里，随主题变 -->
+    <color name="bg">#F5F6F8</color>
+</resources>

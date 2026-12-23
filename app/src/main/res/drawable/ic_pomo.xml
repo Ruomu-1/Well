@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 圆环表盘：外圆减内圆（evenOdd） -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,3a9,9 0 1,0 0.001,0zM12,5.2a6.8,6.8 0 1,1 -0.001,0z" />
+    <!-- 指针：从圆心往上的竖条 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.1,6.8h1.8v6.2h-1.8z" />
+    <!-- 顶部小按钮 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.4,1.6h3.2v1.6h-3.2z" />
+</vector>

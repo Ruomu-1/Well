@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  安卓 12（API 31）起的新备份规则：云备份和「换机直传」分开管。
+  这个 App 的全部数据都在 SharedPreferences 的一个明文 JSON 里（身份码、密码散列、通行证、任务、聊天），
+  一律不参与备份，也不参与换机直传——换手机走「身份码 + 密码」从服务器恢复。
+  清单里 allowBackup 已经是 false，这里再排一遍是双保险：安卓 12 之后
+  allowBackup=false 并不能完全挡住设备到设备迁移。
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      冷启动时窗口先铺这个底色，避免白闪。原生首帧约 0.3-0.8 秒，
+      用和页面一样的浅灰，看起来是"直接出内容"而不是"先白一下"。
+    -->
+    <style name="Theme.Well" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

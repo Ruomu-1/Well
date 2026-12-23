@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  为什么要这个文件：Android 9（API 28）起默认禁止明文 HTTP，而本项目的服务器
+  是跑在自己电脑上的 http://192.168.x.x:8787（同一个 Wi-Fi），
+  没有证书。不放行的话，登录和同步会直接失败，报「Cleartext HTTP traffic not permitted」。
+
+  为什么 base-config 还是 true，而不是只放行 127.0.0.1：
+  局域网地址是用户在 App 里自己填的，任何一段私网 IP 都可能出现，而这份配置只能写死主机名，
+  **不支持 192.168.0.0/16 这种网段写法**（写了也不会匹配）。要在这里收死，
+  就只能把「同一个 Wi-Fi」这条路一起砍掉。
+
+  所以真正的门在客户端：data/Net.kt 的 `cleartextAllowed()` 只放行
+  环回地址（127.0.0.1 / localhost / ::1）和私网 IP（10/8、172.16/12、192.168/16、169.254/16）的 http；
+  域名或公网 IP 想走 http 会被直接拒绝，并提示改用 https。公网部署必须 https。
+
+  局域网明文这件事，配置层面收不掉（没有证书就没法加密），只能靠「在自己信任的网络里用」。
+  这一点已在 README 的安全说明里如实写出。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

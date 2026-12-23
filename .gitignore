@@ -1,0 +1,21 @@
+# 签名与密钥（绝不入仓库）
+keystore.properties
+*.jks
+*.keystore
+admin-key.txt
+
+# 服务端运行时数据
+data.json
+backups/
+logs/
+
+# 构建产物与本地环境
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+
+# 系统文件
+.DS_Store
+Thumbs.db

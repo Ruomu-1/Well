@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 同步自己的任务和打卡要连同 Wi-Fi 里那台电脑上的服务器（默认 8787 端口） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 番茄钟走完一段震一下 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 安卓 13 起通知要单独授权；不给也能计时，只是看不到常驻通知 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 任务快结束提醒：重启 / 更新安装后把系统闹钟重新排上 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 安卓 12 起申请精确闹钟权限（用户不给时用非精确闹钟兜底） -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- 安卓 13 起系统自动授予的精确闹钟权限：
+         让「任务快结束前提醒」准点响，不再受非精确闹钟最长约 1 小时的延迟窗口影响 -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 番茄钟要息屏也在走：前台服务 + 常驻通知 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!--
+        检查更新：App 会下载新版安装包，再把它交给系统安装器。
+        这条权限只表示「允许发起安装」，实际装不装仍由系统界面里的人点确认——
+        App 自己不会静默安装，也拿不到任何别的东西。
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!--
+        allowBackup 必须关：本机数据是一个明文 JSON，里面装着身份码、密码散列、服务器通行证。
+        开着的后果是 adb backup / 系统云备份 / 换机迁移能把这包东西整个搬走，
+        而通行证就是服务器上唯一的凭据（拿到就能读写这个账号的全部数据）。
+        换手机的正确做法是「身份码 + 密码」从服务器恢复，不靠系统备份。
+        dataExtractionRules 是安卓 12 起的新机制：那边 allowBackup=false 不再完全挡住
+        「设备到设备迁移」，所以再单独排一次 sharedpref，双保险。
+    -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Well">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            番茄钟的计时服务。foregroundServiceType 用 specialUse（一台计时器，
+            没有更贴切的既有类型），安卓 14 起必须声明，且要配上面那条权限。
+        -->
+        <service
+            android:name=".service.PomodoroService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="pomodoro timer" />
+        </service>
+
+        <!-- 任务快结束提醒：系统闹钟到点后发通知并排下一次（2026-12-22） -->
+        <receiver
+            android:name=".service.TaskReminderReceiver"
+            android:exported="false" />
+        <!-- 开机 / 更新安装 / 系统时间变化后重排提醒闹钟 -->
+        <receiver
+            android:name=".service.TaskReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            把下载好的安装包交给系统安装器时用：安卓 7 起不许再把 file:// 递给别人
+            （会抛 FileUriExposedException），要换成这个临时可读的 content:// URI。
+            只开放私有缓存目录下的 updates/ 一层，别的文件一概不给。
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>

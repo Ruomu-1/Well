@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider 对外只开两个子目录：
+    - updates/：检查更新下载的安装包；
+    - camera/：拍照时给系统相机写一张临时原图的文件（拍完压成 JPG 就删）。
+    不写 <root-path>、不写 cache-path 整体：那些会把整份个人数据目录暴露给任何
+    拿到 URI 授权的应用，而这里唯一需要共享的只有这两个子目录。
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="updates"
+        path="updates/" />
+    <cache-path
+        name="camera"
+        path="camera/" />
+</paths>
